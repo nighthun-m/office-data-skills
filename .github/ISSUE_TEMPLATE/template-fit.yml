@@ -4,7 +4,15 @@ title: "[模板适配] "
 body:
   - type: markdown
     attributes:
-      value: "内容会公开。请勿粘贴真实订单、客户资料、账单、访问凭据或原始日志。"
+      value: "内容会公开。请勿粘贴真实订单、客户资料、联系方式、账单、访问凭据或原始日志。工具免费，定制询价仅用于评估范围，不代表下单或承诺交付。"
+  - type: dropdown
+    id: intent
+    attributes:
+      label: 希望得到哪种帮助？
+      options:
+        - 免费工具的用法或功能建议
+        - 希望了解付费适配方案和报价
+        - 先判断现有功能能否直接解决
   - type: dropdown
     id: scenario
     attributes:
@@ -37,3 +45,8 @@ body:
     attributes:
       label: 使用频率和大致规模
       placeholder: 每周 3 个文件，每个约 5000 行
+  - type: input
+    id: acceptance
+    attributes:
+      label: 怎样判断结果正确？（选填）
+      placeholder: "例如订单 A 实收 99 元，手续费 1 元，扣费后差异为零，保留两条收款行号。"

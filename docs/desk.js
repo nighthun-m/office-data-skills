@@ -17,10 +17,25 @@ function promptText() {
 }
 $('scene').onchange=promptText
 promptText()
-$('copy').onclick=async()=>{
-  try {await navigator.clipboard.writeText($('prompt').textContent);$('copy').textContent='已复制，到对话框粘贴即可'}
-  catch {window.getSelection().selectAllChildren($('prompt'));$('copy').textContent='文字已选中，请手动复制'}
+function copyFrom(button,source,success) {
+  $(button).onclick=async()=>{
+    try {await navigator.clipboard.writeText($(source).textContent);$(button).textContent=success}
+    catch {window.getSelection().selectAllChildren($(source));$(button).textContent='文字已选中，请手动复制'}
+  }
 }
+copyFrom('copy','prompt','已复制，到对话框粘贴即可')
+const cases=[
+  '每月两份 Excel，各约 3000 行。虚构订单 A 应收 100 元，分两次到账 60 元和 39 元，另有手续费 1 元。请按单号汇总，列出实收 99 元、手续费 1 元、扣费后差异 0 元，并保留两条收款行号。',
+  '每周合并 5 份 CSV。南店表头是“货号、数量”，北店是“销量、商品编码”。虚构货号 001 在两店分别卖出 3 件和 2 件。请统一列名，保留前导零和来源，汇总显示 001 共 5 件。',
+  '每月对比两份部门收入表。虚构示例中，甲部上月 100 元、本月 130 元，乙部仅在上月出现。请列出甲部增加 30 元，乙部标为本期缺报待核，单独列出未匹配项。'
+]
+function updateCase() {
+  $('fitExample').textContent=cases[$('fitScene').selectedIndex]
+  $('copyFit').textContent='复制需求示例'
+}
+$('fitScene').onchange=updateCase
+updateCase()
+copyFrom('copyFit','fitExample','已复制，请按实际规则改写')
 
 const configs={
   merge:['合并多份表格','选择列名相同的逗号分隔 CSV，顺序可不同。浏览器版总计最多 10 MB。','合并结果',2],

@@ -6,7 +6,7 @@
 <meta name="description" content="无需登录，直接在浏览器中对账、查重、合并门店报表、核对月报及检查日志。支持离线使用和 WorkBuddy 技能包。">
 <link href="desk.css" rel="stylesheet"><script defer src="tools.js"></script><script defer src="desk.js"></script></head>
 <body>
-<nav><a class="brand" href="index.html"><span>✓</span> 办公数据工具箱</a><a href="#workbuddy">在 WorkBuddy 里用 ↗</a></nav>
+<nav><a class="brand" href="index.html"><span>✓</span> 办公数据工具箱</a><div class="line"><a href="#workbuddy">安装技能</a><a href="#fit">适配我的表格</a></div></nav>
 <main>
 <header><div><small>免费使用　/　无需登录</small><h1>今天要处理什么？</h1>
 <p>选一个工具，先用示例试试，再选自己的文件。网页在本机处理，不上传文件。</p></div>
@@ -18,7 +18,7 @@
 <a class="card" href="#merge"><small>03　/　CSV</small><h2>合并多份表格 <span>↓</span></h2><p>按列名对齐不同门店的表，标注来源和行号。</p><b>选择表格 →</b></a>
 <a class="card" href="#month"><small>04　/　CSV</small><h2>看月报哪里变了 <span>↓</span></h2><p>对比两个月的收入，找出增加和减少的项目。</p><b>比较两期 →</b></a>
 <a class="card" href="#audit"><small>05　/　JSONL</small><h2>检查日志字段 <span>↓</span></h2><p>定位缺失、空值和数组越界，只列计数和行号。</p><b>检查日志 →</b></a>
-<a class="card alt" href="#workbuddy"><small>重复使用　/　AI</small><h2>一句话交给助手 <span>↓</span></h2><p>五个功能装进一个技能包，附可复制的提问示例。</p><b>查看安装步骤 →</b></a>
+<a class="card alt" href="#workbuddy"><small>重复使用　/　AI</small><h2>一句话交给助手 <span>↓</span></h2><p>五个功能装进一个技能包，附可复制的提问示例。</p><b>去 WorkBuddy 或 SkillHub 安装 →</b></a>
 </div>
 <section id="workspace" hidden>
 <div class="line"><h2 id="tool"></h2><button id="demo" class="outline">用示例试一次</button></div>
@@ -34,12 +34,22 @@
 <p id="status" role="status"></p><div id="result" hidden><div class="scroll"><table></table></div>
 <p id="note"></p><a class="button" id="download">下载结果</a></div>
 </section>
+<section id="fit">
+<small>模板适配　/　用虚构数据说明需求</small>
+<h2>每个月都要手动改同一张表？</h2>
+<p>选一个场景，复制下面的示例，改成你的规则。只需写表头、几行虚构数据和想要的结果。</p>
+<label>需要整理的表格<select id="fitScene"><option>订单对账与手续费</option><option>多店铺报表合并</option><option>月报与部门变动</option></select></label>
+<div class="prompt" id="fitExample" aria-live="polite"></div>
+<div class="line"><button class="outline" id="copyFit">复制需求示例</button><a class="button" href="https://github.com/nighthun-m/office-data-skills/issues/new?template=template-fit.yml">在 GitHub 提交需求 ↗</a></div>
+<p><small>反馈会公开。请勿提交真实账单、客户信息、账号或联系方式。可选择免费功能建议或定制询价，提交不会产生费用。</small></p>
+</section>
 <section id="workbuddy">
-<small>选装　/　WorkBuddy 电脑版</small><h2>装一次，以后在对话里发文件</h2>
-<p>只想处理这一次？直接点上面的工具就行。下面的包适合经常做同类工作的人。</p>
-<ol><li><a class="button" href="downloads/office-data-helper.zip" download>下载 WorkBuddy 五合一技能包 ↓</a><p>保存 office-data-helper.zip，不用解压。这个包由项目作者提供，尚未在官方市场上架。</p></li>
-<li>打开 WorkBuddy，点「专家·技能·连接器」→「技能」→「添加技能」→「上传技能」，选中刚下载的 ZIP。</li>
-<li>在「已安装」查找「办公数据工具箱」或 office-data-helper。新建对话，选择技能，附上对应文件，复制下面的一句话发送。</li></ol>
+<small>免费技能　/　办公数据工具箱 1.1.0</small><h2>装一次，以后在对话里选文件</h2>
+<p>使用 WorkBuddy 时，点下面的绿色按钮，再选「在 WorkBuddy 打开」。使用其他兼容助手时，可在 SkillHub 复制安装提示词。任选一个入口即可。</p>
+<div class="line"><a class="button" href="https://www.workbuddy.cn/share/asset?shareCode=b84rtl6dRI91BsrsMVkC3M&amp;sig=jSJH2jJBKfXiGwzb">在 WorkBuddy 打开 ↗</a>
+<a class="outline" href="https://skillhub.cn/skills/user_30599773/office-data-helper">前往腾讯 SkillHub ↗</a></div>
+<details><summary>手动安装或离线导入</summary><p><a href="downloads/office-data-helper.zip" download>下载 WorkBuddy 五合一技能包 ↓</a>，不用解压。打开 WorkBuddy，点「专家·技能·连接器」→「技能」→「添加技能」→「上传技能」，选中刚下载的 ZIP。</p></details>
+<p>在「已安装」查找「办公数据工具箱」或 office-data-helper。新建对话，选择技能，先附上虚构练习文件，再复制下面的提问。</p>
 <label>我想做什么<select id="scene"><option>核对两张 Excel 账单</option><option>查找重复联系人</option><option>合并多份 CSV</option><option>对比两期月报</option><option>检查日志字段</option></select></label>
 <div class="prompt" id="prompt"></div><button id="copy">复制提问</button>
 <details><summary>提示缺少运行环境，或找不到技能？</summary><p>确认上传的是 office-data-helper.zip。工作环境需要 Node.js 18+（Excel）或 Python 3.9+（CSV 和日志）。不方便安装就直接使用网页版。使用 AI 时数据可能会传给模型，请遵守单位的数据规定。<a href="https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market">WorkBuddy 官方帮助 ↗</a></p></details>
