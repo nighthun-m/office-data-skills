@@ -1,0 +1,30 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const {merge,month,audit,output} = require('../docs/tools.js')
+const f = (name,text)=>({name,text})
+test('合并按表头、来源物理行，保留转义引号与换行',()=>{
+  const data = merge([f('a','编号,备注\r\n001,"多行\r\n""文字"""\r\n\r\n002,\r\n'),f('b','备注,编号\n配送,003')])
+  assert.deepEqual(data.rows,[['001','多行\r\n"文字"','a',2],['002','','a',5],['003','配送','b',2]])
+  assert.ok(output(data).includes('"多行\r\n""文字"""'))
+})
+test('缺列、重名和残缺行不产生合并结果',()=>{
+  for(const text of ['a','a,a','a,b,c','a,b\n1','a,b\n"未闭合,2','a,b\n"1"x,2','a,b\n1,2,3'])
+    assert.throws(()=>merge([f('a','a,b'),f('b',text)]))
+})
+test('两期变动按分求和，支持负数和大额，禁止小数溢出',()=>{
+  const a=f('上期','部门,收入\n甲,"1,000.10"\n甲,-0.10\n乙,130\n丁,999999999999999.99')
+  const b=f('本期','部门,收入\n甲,1030\n丙,100\n丁,999999999999999.99')
+  const data=month([a,b],'部门','收入')
+  assert.match(data.summary,/净变动 0\.00/)
+  assert.match(data.summary,/增加合计 130\.00/)
+  assert.deepEqual(data.rows[0],['乙','本期未出现','130.00','0.00','-130.00'])
+  assert.equal(data.rows[3][2],'999999999999999.99')
+  for(const v of ['0.123','NaN','1,0','','=5']) assert.throws(()=>month([a,f('b','部门,收入\n甲,'+v)],'部门','收入'))
+})
+test('字段审计检查父级、重复键和零值，报告不泄露原值',()=>{
+  const sample=['{"x":[0]}','{"x":[false]}','{"x":[null]}','{"x":[]}','{"x":true}','{}','{"x":["secret"]}','{"x":1,"\\u0078":2}','not-json','']
+  const data=audit(f('log',sample.join('\n')+'\n'),['x.0'])
+  assert.equal(data.rows.length,8)
+  assert.equal(data.rows.at(-1)[2],3)
+  assert.ok(!output(data).includes('secret'))
+})

@@ -1,7 +1,7 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Contact Search · Excel 联系人查找</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Contact Search · Excel 联系人查找</title>
 <style>
 *{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;background:#f1f6fa;color:#132c45;max-width:1030px;padding:28px 4vw;margin:auto}h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.04em;line-height:1.1;margin:22px 0 12px}p{margin:5px 0 16px;color:#455e75}nav,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}nav{color:#076358;font-weight:700}section{background:white;padding:22px;border-radius:16px;margin:24px 0;border:1px solid #d6e2ea}input,button,select,.load{font:inherit;padding:9px 12px;border:1px solid #b8cad7;background:#fff;color:inherit;border-radius:8px}button,.load,summary{cursor:pointer}.load{background:#006952;color:white;border-color:transparent}summary{font-size:14px;margin:14px 0}small{font-size:14px}#fields,#choose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}input[type=search],select{display:block;width:100%;margin-top:5px}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}td,th{padding:12px;border-bottom:1px solid #dbe6eb}th{background:#edf5f7}td:last-child{color:#985010}#message{color:#9b321b}#list{overflow:auto;max-height:52vh;margin:12px 0}#clear{border:none;color:#006952;font-weight:600}.bar{margin:12px 0}#file{max-width:100%}#next{margin-left:auto}@media(max-width:600px){#fields,#choose{grid-template-columns:1fr}section{padding:14px}body{padding:20px 14px}}</style>
-<nav>CONTACTS / LOCAL <button id="lang">切换中文</button></nav>
+<nav><a href="index.html">← 办公数据工具箱</a> <button id="lang">English</button></nav>
 <h1 id="title"></h1><p id="intro"></p>
 <div class="bar"><label class="load" id="load" tabindex="0" for="file"></label><input hidden id="file" type="file" accept=".xlsx"><button id="demo"></button></div>
 <small id="limit"></small>
@@ -170,7 +170,7 @@ if(typeof module!=='undefined'){
 }
 </script><script>
 const $=id=>document.getElementById(id), api=ContactSearch
-let cn=false,sheet,rows=[],page=0,source='',revision=0
+let cn=true,sheet,rows=[],page=0,source='',revision=0
 const t=(en,zh)=>cn?zh:en
 const names=()=>cn?['公司','职位','地区']:api.labels
 const input=(id,tag,parent)=>{const l=document.createElement('label'),s=document.createElement('span'),e=document.createElement(tag);e.id=id;s.id=id+'Label';if(tag==='input')e.type='search';l.append(s,e);$(parent).append(l);return e}
