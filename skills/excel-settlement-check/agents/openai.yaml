@@ -1,0 +1,4 @@
+interface:
+  display_name: "Excel 两表对账"
+  short_description: "按单号核对应收与实收金额，标出漏单和多行记录，生成带来源行的差异表"
+  default_prompt: "请使用 $excel-settlement-check 核对两份 Excel，列出单边记录和金额差异，导出核对明细。"

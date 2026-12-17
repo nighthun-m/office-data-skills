@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Contact Search · Excel 联系人查找</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;background:#f1f6fa;color:#132c45;max-width:1030px;padding:28px 4vw;margin:auto}h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.04em;line-height:1.1;margin:22px 0 12px}p{margin:5px 0 16px;color:#455e75}nav,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}nav{color:#076358;font-weight:700}section{background:white;padding:22px;border-radius:16px;margin:24px 0;border:1px solid #d6e2ea}input,button,select,.load{font:inherit;padding:9px 12px;border:1px solid #b8cad7;background:#fff;color:inherit;border-radius:8px}button,.load,summary{cursor:pointer}.load{background:#006952;color:white;border-color:transparent}summary{font-size:14px;margin:14px 0}small{font-size:14px}#fields,#choose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}input[type=search],select{display:block;width:100%;margin-top:5px}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}td,th{padding:12px;border-bottom:1px solid #dbe6eb}th{background:#edf5f7}td:last-child{color:#985010}#message{color:#9b321b}#list{overflow:auto;max-height:52vh;margin:12px 0}#clear{border:none;color:#006952;font-weight:600}.bar{margin:12px 0}#file{max-width:100%}#next{margin-left:auto}@media(max-width:600px){#fields,#choose{grid-template-columns:1fr}section{padding:14px}body{padding:20px 14px}}</style>
+<nav>CONTACTS / LOCAL <button id="lang">切换中文</button></nav>
+<h1 id="title"></h1><p id="intro"></p>
+<div class="bar"><label class="load" id="load" tabindex="0" for="file"></label><input hidden id="file" type="file" accept=".xlsx"><button id="demo"></button></div>
+<small id="limit"></small>
+<section><b id="source"></b><details id="settings"><summary id="map"></summary><div id="choose"></div></details><div id="fields"></div>
+<div class="bar"><label><input type="checkbox" id="only"> <span id="dupes"></span></label><button id="clear"></button></div>
+<div id="message" role="alert"></div><strong id="count" aria-live="polite"></strong>
+<div id="list"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+<div class="bar"><button id="prev"></button><span id="range"></span><button id="next"></button></div></section><p id="note"></p>
+<script src="../scripts/xlsx.cjs"></script><script src="../scripts/search.cjs"></script><script>
+const $=id=>document.getElementById(id), api=ContactSearch
+let cn=false,sheet,rows=[],page=0,source='',revision=0
+const t=(en,zh)=>cn?zh:en
+const names=()=>cn?['公司','职位','地区']:api.labels
+const input=(id,tag,parent)=>{const l=document.createElement('label'),s=document.createElement('span'),e=document.createElement(tag);e.id=id;s.id=id+'Label';if(tag==='input')e.type='search';l.append(s,e);$(parent).append(l);return e}
+const filters=api.labels.map((_,i)=>input('f'+i,'input','fields')),cols=api.labels.map((_,i)=>input('c'+i,'select','choose'))
+function draw(){
+ const matches=api.select(rows,filters.map(e=>e.value),$('only').checked)
+ const n=matches.length,dup=matches.filter(x=>x.group.length>1).length
+ const start=page*50
+ $('count').textContent=t(n+' matches · '+dup+' rows to review',n+' 条命中 · '+dup+' 行重复候选')
+ $('rows').replaceChildren()
+ matches.slice(start,start+50).forEach(m=>{
+ const tr=$('rows').insertRow()
+ for(const v of [m.r,...m.values,m.group.length>1?t('Group at row ','同组首行 ')+m.group[0]:''])tr.insertCell().textContent=v||'—'
+ })
+ $('prev').disabled=!page;$('next').disabled=start+50>=n;$('range').textContent=n?(start+1)+'–'+Math.min(n,start+50)+' / '+n:'0'
+}
+function refresh(){page=0;draw()}
+function clearFields(){filters.forEach(e=>e.value='');$('only').checked=false;refresh()}
+function remap(){
+ rows=[];$('message').textContent=''
+ try{rows=api.index(sheet,cols.map(e=>Number(e.value)))}catch(e){$('message').textContent=e.message;$('settings').open=true}
+ refresh()
+}
+function render(){
+ const labels={title:['Find a contact in seconds','快速查找 Excel 联系人'],intro:['Filter by company, job title and location. Files stay in your browser.','按公司、职位和地区组合搜索。表格仅在浏览器中读取。'],load:['Open Excel file','选择 Excel 文件'],demo:['Load sample','加载示例'],limit:['One .xlsx sheet · Values only · 5 MB · 20,000 rows · Includes hidden rows','单工作表 .xlsx · 仅限值 · 5 MB · 2 万行 · 包含隐藏行'],map:['Choose source columns','指定对应列'],dupes:['Only show exact duplicate rows','只看整行重复候选'],clear:['Clear filters','清空筛选'],prev:['Previous','上一页'],next:['Next','下一页'],note:['Original row numbers are retained. All columns are checked for exact duplicates. No rows are removed. Use text format to preserve leading zeros.','保留原始行号，所有列内容相同才标为重复候选。不会删除任何行。带前导零的值请用文本保存。'],lang:['切换中文','English']}
+ for(const [id,pair] of Object.entries(labels))$(id).textContent=t(...pair)
+ $('source').textContent=source||t('Fictional sample · 7 records','虚构数据 · 7 条记录')
+ names().forEach((v,i)=>{$('f'+i+'Label').textContent=v;$('c'+i+'Label').textContent=v})
+ $('head').replaceChildren()
+ const tr=$('head').insertRow()
+ for(const label of [t('Row','行号'),...names(),t('Review','复核')]){const th=document.createElement('th');th.textContent=label;tr.append(th)}
+ draw()
+}
+function setData(s,name){
+ sheet=s;source=name;rows=[];$('message').textContent='';$('settings').open=false
+ const guess=api.guess(s.headers)
+ cols.forEach((sel,i)=>{sel.replaceChildren(new Option('—','-1'));s.headers.forEach((v,j)=>{if(v)sel.add(new Option((j+1)+' · '+v,j))});sel.value=String(guess[i]);sel.onchange=remap})
+ clearFields();render();remap()
+}
+$('lang').onclick=()=>{cn=!cn;document.documentElement.lang=cn?'zh-CN':'en';render()}
+$('demo').onclick=()=>{revision++;$('file').value='';setData(api.demo(),'')}
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ const version=++revision
+ try{if(f.size>5242880)throw Error('5 MB limit');const buf=await f.arrayBuffer();if(version===revision)setData(XlsxInput.read(new Uint8Array(buf)),f.name)}
+ catch(ex){if(version===revision){setData({headers:[],rows:[]},f.name);$('message').textContent=t('Import failed. ','导入失败。')+ex.message}}
+}
+$('load').onkeydown=e=>{if(e.key==='Enter')$('file').click()}
+filters.forEach(e=>e.oninput=refresh);$('only').onchange=refresh;$('clear').onclick=clearFields
+$('prev').onclick=()=>{page--;draw()};$('next').onclick=()=>{page++;draw()}
+$('demo').click()
+</script></html>

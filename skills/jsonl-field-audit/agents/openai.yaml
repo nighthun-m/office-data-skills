@@ -1,0 +1,4 @@
+interface:
+  display_name: "JSONL 日志字段排查"
+  short_description: "定位批量日志中字段缺失、类型变化和越界位置，仅报告计数与行号"
+  default_prompt: "使用 $jsonl-field-audit 检查订单日志的嵌套字段和明细首项，找出缺失与异常行号。"

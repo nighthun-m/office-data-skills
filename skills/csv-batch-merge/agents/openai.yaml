@@ -1,0 +1,4 @@
+interface:
+  display_name: "多份 CSV 合并"
+  short_description: "按表头合并门店和月度流水，定位来源文件与原始行，拒绝列漂移"
+  default_prompt: "使用 $csv-batch-merge 合并本月三家门店导出的 CSV，保留来源文件和行号。"
