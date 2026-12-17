@@ -7,5 +7,9 @@
 <div class="bar"><p>单工作表 .xlsx，最多 5 MB、2 万行。请先核实金额口径。</p><div class="line"><button id="clear">清空</button><button class="go" id="run">开始核对</button></div></div><div id="msg" role="alert"></div>
 <article hidden id="report"><div class="bar"><h2 id="summary"></h2><button class="go" id="save">导出完整 Excel</button></div><b id="sums"></b><p>按实收减应收试算，含多行待核。此处最多列出前 100 个单号。</p><div style="overflow:auto"><table id="body"></table></div></article>
 <details open><summary>对账前请确认</summary><p>只选同币种、同账期、同口径的明细，排除小计、合计与重复状态快照。隐藏行也参与计算。金额以元为单位，退款用负数。单号用文本保存，长数字或前导零丢失后无法恢复。</p><p>首个非空行用作表头。公式请先另存为值。粘贴只适合不含换行和制表符的单元格。单号重复时按明细试算并列出原行，需人工复核后再结算。</p></details>
-<article><h2>每个月都要核对同样的表？</h2><p>可按固定模板定制。复制下面的需求，补充后发给分享工具的开发者。只提供脱敏信息，切勿提供账户凭据。</p><textarea aria-label="定制需求" id="brief">我想核对【平台订单】和【收款明细】，每月约【 】行。匹配依据是【 】，退款和手续费的计算规则是【 】。希望得到【 】。能否先用两份各 20 行的虚构数据验证？</textarea><button id="copy">复制询价内容</button></article>
+<article id="case"><h2>先看一份对账结果</h2>
+<p>这三笔虚构订单展示了分次到账和只在单边出现的记录。下载后，拿应收和实收两张表试跑，再与差异表逐行核对。</p>
+<a href="../downloads/reconcile-preview.png"><img src="../downloads/reconcile-preview.png" width="1200" height="871" loading="lazy" style="display:block;width:100%;height:auto;margin:16px 0" alt="虚构订单 001 有两条收款记录，002 仅应收，003 仅实收，合计实收少 2 元。点击放大。"></a>
+<a href="../downloads/reconcile-case.zip" download>下载应收表、实收表、差异表和预览图 ↓</a></article>
+<article><h2>每个月都要核对同样的表？</h2><p>复制下面的需求，补充表头和虚构样例，再到 GitHub 选择免费建议或付费适配询价。内容会公开，请勿提交真实单号、账单、客户信息或联系方式。</p><textarea aria-label="定制需求" id="brief">我想核对【平台订单】和【收款明细】，每月约【 】行。匹配依据是【 】，退款和手续费的计算规则是【 】。希望得到【 】。能否先用两份各 20 行的虚构数据验证？</textarea><div class="line"><button id="copy">复制询价内容</button><a href="https://github.com/nighthun-m/office-data-skills/issues/new?template=template-fit.yml">在 GitHub 提交需求 ↗</a></div></article>
 <footer><details><summary>如何在 Codex 里使用技能？</summary><p>解压技能包，将 excel-settlement-check 整个目录放到项目的 .agents/skills 目录下，在安装了 Node.js 18 或更高版本的电脑上重新打开项目。输入「请用 $excel-settlement-check 核对这两份 Excel，导出差异明细」。遵守所在组织的数据使用要求，先用脱敏样例测试。</p></details><p>公开演示请使用虚构数据。涉及真实账单时，建议先下载离线版，在本机解压、断网后打开 index.html。</p></footer></main><script src="check.js"></script></html>

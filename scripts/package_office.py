@@ -1,4 +1,4 @@
-"""从原始技能构建 WorkBuddy 单技能导入包和离线网页。"""
+"""从原始技能构建 WorkBuddy、Red Skill 安装包和离线网页。"""
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
@@ -44,28 +44,54 @@ def write_zip(path, entries):
             out.writestr(entry, content, compress_type=ZIP_DEFLATED)
 
 
-def workbuddy():
+def skill_files(*, flat=False):
     parts = [INTRO]
     files = {}
     for skill, scripts in SOURCES.items():
         src = ROOT / "skills" / skill
         guide = (src / "SKILL.md").read_text(encoding="utf-8").split("\n---\n", 1)[1]
         guide = guide.split("## 快速验证")[0].strip()
-        guide = guide.replace("scripts/", f"scripts/{skill}/")
+        prefix = "scripts/" if flat else f"scripts/{skill}/"
+        guide = guide.replace("scripts/", prefix)
         guide = guide.replace("没有 Node 时，直接在浏览器打开 `assets/index.html`，选择本地文件。", "")
         parts.append("#" + guide.replace("\n## ", "\n### "))
         for script in scripts:
-            key = f"scripts/{skill}/{script}"
+            key = prefix + script
             if key not in guide and script != "xlsx.cjs":
                 raise ValueError(key)
+            if f"{NAME}/{key}" in files:
+                raise ValueError(f"脚本文件名重复：{key}")
             files[f"{NAME}/{key}"] = (src / "scripts" / script).read_bytes()
-    write_zip(WEB / "downloads" / f"{NAME}.zip",
-              {f"{NAME}/SKILL.md": "\n\n".join(parts) + "\n", **files})
+    return {f"{NAME}/SKILL.md": "\n\n".join(parts) + "\n", **files}
+
+
+def workbuddy(market_path=None):
+    """指定 market_path 时生成开放平台要求的浅层目录包。"""
+    write_zip(market_path or WEB / "downloads" / f"{NAME}.zip",
+              skill_files(flat=market_path is not None))
+
+
+def red_skill(path):
+    """Red Skill 接受 .js 和 .json，通过包配置明确指定 CommonJS。"""
+    entries = {}
+    for key, content in skill_files(flat=True).items():
+        if key.endswith(".cjs"):
+            key = key.removesuffix(".cjs") + ".js"
+            content = content.replace(b"require('./xlsx.cjs')", b"require('./xlsx.js')")
+        if key.endswith("SKILL.md"):
+            content = content.replace(".cjs", ".js").replace(
+                "缺少运行环境时可建议打开 https://nighthun-m.github.io/office-data-skills/ 选相同功能。",
+                "缺少运行环境时，说明所需版本并停止。Excel 功能需要 Node.js 18+，CSV 和日志需要 Python 3.9+。"
+            )
+        entries[key] = content
+    entries[f"{NAME}/scripts/package.json"] = '{"private":true,"type":"commonjs"}\n'
+    write_zip(path, entries)
 
 
 def offline():
     names = ["index.html", "desk.css", "desk.js", "tools.js", "ContactSearch.html",
              "reconcile/index.html", "reconcile/check.js", "downloads/samples.zip",
+             "downloads/reconcile-preview.png", "downloads/reconcile-case.zip",
              f"downloads/{NAME}.zip"]
     write_zip(WEB / "downloads" / "office-tools-offline.zip",
               {name: (WEB / name).read_bytes() for name in names})
