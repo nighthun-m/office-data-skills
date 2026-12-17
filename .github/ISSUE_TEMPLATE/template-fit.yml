@@ -1,0 +1,39 @@
+name: 模板适配需求
+description: 用虚构的几行数据说明你想自动化的步骤
+title: "[模板适配] "
+body:
+  - type: markdown
+    attributes:
+      value: "内容会公开。请勿粘贴真实订单、客户资料、账单、访问凭据或原始日志。"
+  - type: dropdown
+    id: scenario
+    attributes:
+      label: 哪个步骤最费时间？
+      options:
+        - Excel 两表对账
+        - 合并多份 CSV
+        - 月报增减分析
+        - 查找联系人和重复记录
+        - 排查 JSONL 字段
+        - 其他数据整理
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: 输入列和虚构样例
+      placeholder: "应收表中订单 A 为 100 元，结算表中 A 分两次到账 60 元和 39 元。"
+    validations:
+      required: true
+  - type: textarea
+    id: target
+    attributes:
+      label: 期望输出和判断规则
+      placeholder: "按订单号汇总实收，显示少收 1 元，保留两条来源行号。"
+    validations:
+      required: true
+  - type: input
+    id: volume
+    attributes:
+      label: 使用频率和大致规模
+      placeholder: 每周 3 个文件，每个约 5000 行

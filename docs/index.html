@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>办公数据工具箱 · Excel 对账、CSV 合并、月报分析与日志排查</title>
+<meta name="description" content="五个可在本机运行的 AI 技能。找出两表差异、合并列序不同的 CSV、核对月报、检索联系人、排查日志缺失字段。Office Data Skills for Excel, CSV and JSONL.">
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:980px;padding:26px 5vw;color:#163343;background:#f5f7f6;font:16px/1.65 system-ui,sans-serif}
+nav,.actions,.tabs{display:flex;gap:9px;align-items:center;flex-wrap:wrap}nav{justify-content:space-between;font-weight:bold;border-bottom:1px solid #c9d8de;padding-bottom:18px}b,span{color:#076551}h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.04em;line-height:1.22;margin:36px 0 8px}h2{margin:8px 0}p{margin:8px 0 20px;color:#465e6c}button,a{cursor:pointer;font:inherit;padding:9px 15px;border-radius:9px;background:white;color:#114759;border:1px solid #bfced2;text-decoration:none}button:hover,a:hover{border-color:#146c50}button[aria-pressed=true],.primary{background:#076551;color:white;border-color:#076551}
+section{border:1px solid #ceddda;border-radius:18px;background:white;padding:clamp(16px,4vw,31px);margin:16px 0}small{font-size:14px;color:#396354}pre{font:15px/1.75 ui-monospace,monospace;overflow:auto;background:#eff5f4;padding:18px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}#prompt{color:#163343;border-left:4px solid #eda737;padding-left:14px}a[hidden]{display:none}footer{font-size:14px;margin:20px 0;color:#536774}#cmd{user-select:all}
+</style>
+<nav><b>办公数据工具箱　/　Office Data Skills</b><a class="primary" href="https://github.com/nighthun-m/office-data-skills/releases/download/v1.0.0/office-data-skills.zip" download>下载全部技能</a></nav>
+<h1>两张表，哪几笔账没对上？</h1><p>选一个工作场景，看看输入示例和核对结果。所有样例均使用虚构数据。</p>
+<div class="tabs"></div>
+<section><small id="meta"></small><h2></h2><p id="prompt"></p><b>示例输入</b><pre id="input"></pre><b>预期结果</b><pre id="output"></pre><p id="limit"></p><div class="actions"><a class="primary" id="get" download>下载此技能</a><a id="trial" target="_blank" rel="noopener">试用网页版</a><button id="copy">复制提问示例</button></div></section>
+<h2>怎么用？</h2><p>下载 ZIP 并解压，把所选技能目录放到项目的 <code>.agents/skills/</code> 下。重新打开 Codex，复制上面的提问示例并指定文件。每个目录里的 SKILL.md 也提供了独立命令。</p>
+<p>脚本在本地运行，不主动联网。使用云端 AI 时，模型可能看到输入和输出，敏感数据请在授权环境中离线处理。网页试用请使用虚构数据。</p>
+<div id="github" class="actions"><a href="https://github.com/nighthun-m/office-data-skills">GitHub 源码</a><a href="https://github.com/nighthun-m/office-data-skills/issues/new?template=template-fit.yml">提交模板适配需求</a><a href="https://github.com/nighthun-m/office-data-skills/releases/download/v1.0.0/samples.zip" download>下载五组虚构样例</a></div>
+<footer>需要适配固定模板？只需说明输入列、匹配规则和期望结果。请勿在公开页面上传真实账单、客户信息或日志。</footer>
+<script>
+const data=[
+['两表对账','excel-settlement-check','分次收款对上了，还要复核吗？','核对应收表和实收表，保留原始行号，标出只在一边出现的单号。','应收　001　0.30 元　｜　002　5.00 元\n实收　001　0.10 元　｜　001　0.20 元　｜　003　3.00 元','001　合计一致，多行待核\n002　仅应收 5.00 元\n003　仅实收 3.00 元\n实收减应收　−2.00 元','同账期同币种，每份一个工作表，最多 2 万行。需排除重复快照。','reconcile/index.html'],
+['合并 CSV','csv-batch-merge','不同门店的表头顺序变了，怎么合并？','将两份门店 CSV 按列名合并，保留原始文件名和行号。','南店.csv　编号,备注 → 001,自提\n北店.csv　备注,编号 → 配送,002','编号,备注,_source,_line\n001,自提,南店.csv,2\n002,配送,北店.csv,2','按表头对齐，缺列或多列就停下。支持 UTF-8 和 GB18030。'],
+['月报变动','monthly-variance','总收入没变，哪些部门发生了变化？','按部门比较两期收入，列出增加、减少和单边出现的项目。','上期　甲 1000 元，乙 130 元\n本期　甲 1030 元，丙 100 元','甲增加 30 元，丙新增 100 元，乙本期未出现。\n增加合计 130 元，减少合计 −130 元，净变动 0 元。','仅适合同口径的可加金额。缺席分组需核对是否漏报。'],
+['联系人','sheet-contact-search','同公司、同职位的两个人如何区分？','找到 Northwind 的伦敦采购员，检查整行重复，保留行号。','Company　Northwind Demo\nJob title　Buyer\nLocation　London','示例共 7 行，命中第 2、3、5 行。第 2、5 行整行相同，第 3 行编号不同，全部保留。','按完整记录查重，原文件保持不变。','ContactSearch.html'],
+['日志排查','jsonl-field-audit','统计脚本在哪几行会读不到价格？','检查 JSONL 日志的 items.0.price，区分空值、越界和合法的零。','{"items":[{"price":0}]}\n{"items":[]}\n{"items":[{"price":null}]}\n{}','第 1 行合法整数，第 2 行数组越界，第 3 行为 null，第 4 行缺少字段。','报告显示行号和计数，不带原字段值。仅支持逐行 JSON。']]
+const $=s=>document.querySelector(s)
+function show(i){
+ const [label,name,title,question,input,output,limit,url]=data[i]
+ document.querySelectorAll('.tabs button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i))
+ $('#meta').textContent=name+'　·　'+([0,3].includes(i)?'Node.js 18+':'Python 3.9+')
+ $('h2').textContent=title
+ $('#prompt').textContent='请用 $'+name+' '+question
+ $('#input').textContent=input;$('#output').textContent=output;$('#limit').textContent=limit
+ $('#trial').hidden=!url;if(url)$('#trial').href=url
+ $('#get').href='https://github.com/nighthun-m/office-data-skills/releases/download/v1.0.0/'+name+'.zip';$('#copy').textContent='复制提问示例'
+}
+data.forEach(([label],i)=>{const el=document.createElement('button');el.textContent=label;el.onclick=()=>show(i);$('.tabs').append(el)})
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#prompt').textContent);$('#copy').textContent='已复制'}catch{const sel=window.getSelection();sel.selectAllChildren($('#prompt'));$('#copy').textContent='已选中，请手动复制'}}
+show(0)
+</script></html>
